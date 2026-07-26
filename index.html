@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مترو مارت صبيا - إدارة الخزنة</title>
+    <style>
+        :root {
+            --primary-color: #1e88e5;
+            --primary-dark: #1565c0;
+            --primary-light: #e3f2fd;
+            --accent-red: #e53935;
+            --accent-red-hover: #c62828;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --border-color: #bbdefb;
+            --font-size-base: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: var(--font-size-base);
+            direction: rtl;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(30, 136, 229, 0.12);
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        /* Top Header Logo & Name */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .logo-img {
+            max-width: 110px;
+            max-height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+            padding: 4px;
+            background: #fff;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .header h1 {
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .live-balance-badge {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Navigation Views */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home View Menu Buttons */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .btn-menu {
+            background: #fff;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-dark);
+            padding: 18px 15px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.03);
+        }
+
+        .btn-menu:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(30, 136, 229, 0.25);
+        }
+
+        .btn-menu.exit {
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .btn-menu.exit:hover {
+            background-color: var(--accent-red);
+            color: #fff;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.15);
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        /* Action Buttons */
+        .btn {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex: 1;
+            min-width: 110px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: var(--primary-dark); }
+
+        .btn-secondary { background-color: #78909c; color: white; }
+        .btn-secondary:hover { background-color: #546e7a; }
+
+        .btn-danger { background-color: var(--accent-red); color: white; }
+        .btn-danger:hover { background-color: var(--accent-red-hover); }
+
+        .btn-outline { background-color: transparent; border: 1.5px solid var(--primary-color); color: var(--primary-color); }
+        .btn-outline:hover { background-color: var(--primary-light); }
+
+        /* Reports Meta Info Header */
+        .reports-header-info {
+            background-color: var(--primary-light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Filter Controls */
+        .filter-box {
+            background-color: #fafafa;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* Data Tables */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9fbfd;
+        }
+
+        tr.selected-row {
+            background-color: #bbdefb !important;
+        }
+
+        .total-summary-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #ffebee;
+            color: var(--accent-red-hover);
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: left;
+            border: 1px solid #ffcdd2;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: #323232;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+            z-index: 2000;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success { background-color: #2e7d32; }
+        .toast.error { background-color: var(--accent-red); }
+
+        /* Print Layout Customization */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+            }
+            .container {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            .no-print, .actions-row, .filter-box, .btn-menu, button {
+                display: none !important;
+            }
+            .view {
+                display: none !important;
+            }
+            #view-reports {
+                display: block !important;
+            }
+            .reports-header-info {
+                background: none !important;
+                border: 1px solid #000 !important;
+                color: black !important;
+            }
+            table, th, td {
+                border: 1px solid #000 !important;
+            }
+            th {
+                background-color: #eee !important;
+                color: #000 !important;
+            }
+            .total-summary-box {
+                background: none !important;
+                border: 1px solid #000 !important;
+                color: black !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Main Application Header -->
+        <div class="header">
+            <img id="store-logo" class="logo-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='none' stroke='%231e88e5' stroke-width='2'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/><polyline points='9 22 9 12 15 12 15 22'/></svg>" alt="شعار المحل">
+            <h1 id="store-title">مترو مارت صبيا</h1>
+            <div class="live-balance-badge">
+                الرصيد الحالي: <span id="global-balance-display">0.00</span> ر.س
+            </div>
+        </div>
+
+        <!-- 1. PAGE: HOME PAGE / DASHBOARD -->
+        <div id="view-home" class="view active">
+            <div class="menu-grid">
+                <button class="btn-menu" onclick="switchView('view-deposit')">💰 إيداع في الخزنة</button>
+                <button class="btn-menu" onclick="switchView('view-expense')">💸 مصروفات الخزنة</button>
+                <button class="btn-menu" onclick="switchView('view-reports')">📊 التقارير</button>
+                <button class="btn-menu" onclick="switchView('view-settings')">⚙️ الإعدادات</button>
+                <button class="btn-menu exit" onclick="handleExit()">🚪 خروج</button>
+            </div>
+        </div>
+
+        <!-- 2. PAGE: DEPOSIT -->
+        <div id="view-deposit" class="view">
+            <h2 style="margin-bottom: 15px; color: var(--primary-dark);">💰 إيداع في الخزنة</h2>
+            <form id="form-deposit" onsubmit="saveDeposit(event)">
+                <div class="form-group">
+                    <label for="deposit-amount">المبلغ (ر.س)</label>
+                    <input type="number" id="deposit-amount" class="form-control" step="0.01" min="0.01" placeholder="أدخل المبلغ..." required>
+                </div>
+                <div class="form-group">
+                    <label for="deposit-statement">البيان / تفاصيل الإيداع</label>
+                    <input type="text" id="deposit-statement" class="form-control" placeholder="أدخل البيان..." required>
+                </div>
+                <div class="actions-row">
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('form-deposit').reset()">مسح</button>
+                    <button type="button" class="btn btn-outline" onclick="switchView('view-home')">رجوع</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 3. PAGE: EXPENSES -->
+        <div id="view-expense" class="view">
+            <h2 style="margin-bottom: 15px; color: var(--primary-dark);">💸 مصروفات الخزنة</h2>
+            <form id="form-expense" onsubmit="saveExpense(event)">
+                <div class="form-group">
+                    <label for="expense-entity">اسم الجهة / المستلم</label>
+                    <input type="text" id="expense-entity" class="form-control" placeholder="اسم الجهة..." required>
+                </div>
+                <div class="form-group">
+                    <label for="expense-statement">البيان</label>
+                    <input type="text" id="expense-statement" class="form-control" placeholder="تفاصيل المصروف..." required>
+                </div>
+                <div class="form-group">
+                    <label for="expense-amount">المبلغ (ر.س)</label>
+                    <input type="number" id="expense-amount" class="form-control" step="0.01" min="0.01" placeholder="المبلغ المراد صرفه..." required>
+                </div>
+
+                <div style="margin: 15px 0; background: #fff3e0; padding: 12px; border-radius: 8px; border: 1px solid #ffe0b2; color: #e65100; font-weight: bold;">
+                    رصيد الخزنة الحالي: <span class="current-balance-text">0.00</span> ر.س
+                </div>
+
+                <div class="actions-row">
+                    <button type="submit" class="btn btn-danger">حفظ</button>
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('form-expense').reset()">مسح</button>
+                    <button type="button" class="btn btn-outline" onclick="switchView('view-home')">رجوع</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 4. PAGE: REPORTS -->
+        <div id="view-reports" class="view">
+            <!-- Header for print/display -->
+            <div class="reports-header-info">
+                <div>المحل: <span class="print-store-name">مترو مارت صبيا</span></div>
+                <div>التاريخ: <span id="rep-date">--</span></div>
+                <div>اليوم: <span id="rep-day">--</span></div>
+                <div>الوقت: <span id="rep-time">--</span></div>
+            </div>
+
+            <div class="filter-box no-print">
+                <input type="text" id="search-input" class="form-control" placeholder="بحث بالجهة، البيان، أو التاريخ..." oninput="filterReports()" style="flex: 2; min-width: 180px;">
+                <input type="date" id="date-picker-filter" class="form-control" onchange="filterByCustomDate()" style="flex: 1; min-width: 140px;">
+            </div>
+
+            <!-- Toolbar Buttons -->
+            <div class="actions-row no-print" style="margin-bottom: 15px;">
+                <button class="btn btn-primary" onclick="window.print()">طباعة</button>
+                <button class="btn btn-primary" onclick="window.print()">حفظ PDF</button>
+                <button class="btn btn-outline" onclick="filterToday()">تقرير اليوم</button>
+                <button class="btn btn-outline" onclick="resetReportFilter()">تحديث</button>
+                <button class="btn btn-secondary" onclick="openEditModal()">تعديل العملية</button>
+                <button class="btn btn-danger" onclick="deleteSelectedTransaction()">حذف العملية</button>
+                <button class="btn btn-danger" onclick="confirmClearReports()">تفريغ التقارير</button>
+                <button class="btn btn-outline" onclick="switchView('view-home')">رجوع</button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الرقم</th>
+                            <th>اسم الجهة</th>
+                            <th>البيان</th>
+                            <th>المبلغ (ر.س)</th>
+                            <th class="no-print">التاريخ والوقت</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reports-table-body">
+                        <!-- Dynamic Rows -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="total-summary-box">
+                إجمالي المصروفات: <span id="total-expenses-sum">0.00</span> ر.س
+            </div>
+        </div>
+
+        <!-- 5. PAGE: SETTINGS -->
+        <div id="view-settings" class="view">
+            <h2 style="margin-bottom: 20px; color: var(--primary-dark);">⚙️ إعدادات النظام</h2>
+            
+            <div class="form-group">
+                <label for="setting-store-name">اسم المحل</label>
+                <input type="text" id="setting-store-name" class="form-control" placeholder="أدخل اسم المحل...">
+            </div>
+
+            <div class="form-group">
+                <label for="setting-logo-file">رفع شعار المحل</label>
+                <input type="file" id="setting-logo-file" class="form-control" accept="image/*" onchange="handleLogoUpload(event)">
+            </div>
+
+            <div class="form-group">
+                <label for="setting-initial-balance">تعيين رصيد بداية الخزنة (ر.س)</label>
+                <input type="number" id="setting-initial-balance" class="form-control" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="setting-theme-color">تغيير لون البرنامج الأساسي</label>
+                <input type="color" id="setting-theme-color" class="form-control" value="#1e88e5" style="height: 45px; cursor: pointer;">
+            </div>
+
+            <div class="form-group">
+                <label for="setting-font-size">حجم الخط</label>
+                <select id="setting-font-size" class="form-control" onchange="applyFontSize(this.value)">
+                    <option value="14px">صغير</option>
+                    <option value="16px" selected>متوسط</option>
+                    <option value="18px">كبير</option>
+                </select>
+            </div>
+
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+            <div class="actions-row">
+                <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+                <button class="btn btn-outline" onclick="exportBackup()">تصدير JSON</button>
+                <button class="btn btn-outline" onclick="document.getElementById('backup-file-input').click()">استعادة JSON</button>
+                <input type="file" id="backup-file-input" style="display: none;" accept=".json" onchange="importBackup(event)">
+            </div>
+
+            <div class="actions-row" style="margin-top: 15px;">
+                <button class="btn btn-danger" onclick="confirmResetProgram()">إعادة ضبط البرنامج بالكامل</button>
+                <button class="btn btn-secondary" onclick="switchView('view-home')">رجوع</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="modal-edit" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">تعديل العملية</div>
+            <input type="hidden" id="edit-tx-id">
+            <div class="form-group">
+                <label for="edit-entity">اسم الجهة</label>
+                <input type="text" id="edit-entity" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-statement">البيان</label>
+                <input type="text" id="edit-statement" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-amount">المبلغ (ر.س)</label>
+                <input type="number" id="edit-amount" class="form-control" step="0.01" min="0.01" required>
+            </div>
+            <div class="actions-row">
+                <button class="btn btn-primary" onclick="saveTransactionEdit()">حفظ التعديل</button>
+                <button class="btn btn-secondary" onclick="closeModal('modal-edit')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-message" class="toast"></div>
+
+    <script>
+        /* State & LocalStorage Schema */
+        const STORAGE_KEY_BALANCE = 'metromart_balance';
+        const STORAGE_KEY_TRANSACTIONS = 'metromart_transactions';
+        const STORAGE_KEY_SETTINGS = 'metromart_settings';
+
+        let appState = {
+            balance: 0.00,
+            transactions: [],
+            settings: {
+                storeName: 'مترو مارت صبيا',
+                logo: '',
+                themeColor: '#1e88e5',
+                fontSize: '16px'
+            },
+            selectedTxId: null,
+            filteredTransactions: []
+        };
+
+        /* Initialize App on Load */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromStorage();
+            updateLiveDateTime();
+            setInterval(updateLiveDateTime, 1000);
+            renderUI();
+        });
+
+        /* Persistence Handlers */
+        function loadStateFromStorage() {
+            const savedBalance = localStorage.getItem(STORAGE_KEY_BALANCE);
+            if (savedBalance !== null) {
+                appState.balance = parseFloat(savedBalance) || 0.00;
+            }
+
+            const savedTx = localStorage.getItem(STORAGE_KEY_TRANSACTIONS);
+            if (savedTx) {
+                try { appState.transactions = JSON.parse(savedTx); } catch (e) { appState.transactions = []; }
+            }
+
+            const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+            if (savedSettings) {
+                try {
+                    appState.settings = { ...appState.settings, ...JSON.parse(savedSettings) };
+                } catch (e) {}
+            }
+
+            appState.filteredTransactions = [...appState.transactions];
+        }
+
+        function persistState() {
+            localStorage.setItem(STORAGE_KEY_BALANCE, appState.balance.toFixed(2));
+            localStorage.setItem(STORAGE_KEY_TRANSACTIONS, JSON.stringify(appState.transactions));
+            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(appState.settings));
+            renderUI();
+        }
+
+        /* Live Date & Time Helpers */
+        function updateLiveDateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ar-SA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            const dayStr = now.toLocaleDateString('ar-SA', { weekday: 'long' });
+            const timeStr = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const repDate = document.getElementById('rep-date');
+            const repDay = document.getElementById('rep-day');
+            const repTime = document.getElementById('rep-time');
+
+            if (repDate) repDate.textContent = dateStr;
+            if (repDay) repDay.textContent = dayStr;
+            if (repTime) repTime.textContent = timeStr;
+        }
+
+        function getCurrentDateTimeComponents() {
+            const now = new Date();
+            return {
+                isoDate: now.toISOString().split('T')[0],
+                dateStr: now.toLocaleDateString('ar-SA', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+                dayStr: now.toLocaleDateString('ar-SA', { weekday: 'long' }),
+                timeStr: now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+                timestamp: now.getTime()
+            };
+        }
+
+        /* Render UI Components */
+        function renderUI() {
+            // Apply Settings
+            document.getElementById('store-title').textContent = appState.settings.storeName;
+            document.querySelectorAll('.print-store-name').forEach(el => el.textContent = appState.settings.storeName);
+            document.getElementById('setting-store-name').value = appState.settings.storeName;
+            document.getElementById('setting-initial-balance').value = appState.balance;
+
+            if (appState.settings.logo) {
+                document.getElementById('store-logo').src = appState.settings.logo;
+            }
+
+            document.documentElement.style.setProperty('--primary-color', appState.settings.themeColor || '#1e88e5');
+            document.documentElement.style.setProperty('--font-size-base', appState.settings.fontSize || '16px');
+
+            // Balances
+            const formattedBalance = appState.balance.toFixed(2);
+            document.getElementById('global-balance-display').textContent = formattedBalance;
+            document.querySelectorAll('.current-balance-text').forEach(el => el.textContent = formattedBalance);
+
+            // Render Reports Table
+            renderReportsTable();
+        }
+
+        /* Navigation */
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.add('active');
+            }
+            if (viewId === 'view-reports') {
+                resetReportFilter();
+            }
+        }
+
+        function handleExit() {
+            showToast('شكراً لاستخدامكم مترو مارت صبيا', 'success');
+            setTimeout(() => {
+                switchView('view-home');
+            }, 1000);
+        }
+
+        /* Transactions Logic */
+        function saveDeposit(e) {
+            e.preventDefault();
+            const amountInput = document.getElementById('deposit-amount');
+            const statementInput = document.getElementById('deposit-statement');
+
+            const amount = parseFloat(amountInput.value);
+            const statement = statementInput.value.trim();
+
+            if (isNaN(amount) || amount <= 0 || !statement) {
+                showToast('يرجى إدخال بيانات صحيحة', 'error');
+                return;
+            }
+
+            const dt = getCurrentDateTimeComponents();
+            const newTx = {
+                id: Date.now(),
+                type: 'deposit',
+                entity: 'إيداع خزنة',
+                statement: statement,
+                amount: amount,
+                date: dt.dateStr,
+                isoDate: dt.isoDate,
+                day: dt.dayStr,
+                time: dt.timeStr,
+                timestamp: dt.timestamp
+            };
+
+            appState.balance += amount;
+            appState.transactions.unshift(newTx);
+            persistState();
+
+            document.getElementById('form-deposit').reset();
+            showToast('تم حفظ العملية بنجاح', 'success');
+            switchView('view-home');
+        }
+
+        function saveExpense(e) {
+            e.preventDefault();
+            const entityInput = document.getElementById('expense-entity');
+            const statementInput = document.getElementById('expense-statement');
+            const amountInput = document.getElementById('expense-amount');
+
+            const entity = entityInput.value.trim();
+            const statement = statementInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+
+            if (!entity || !statement || isNaN(amount) || amount <= 0) {
+                showToast('يرجى ملء كافة الخانات بشكل صحيح', 'error');
+                return;
+            }
+
+            if (amount > appState.balance) {
+                showToast('عذراً، المبلغ أكبر من رصيد الخزنة الحالي!', 'error');
+                return;
+            }
+
+            const dt = getCurrentDateTimeComponents();
+            const newTx = {
+                id: Date.now(),
+                type: 'expense',
+                entity: entity,
+                statement: statement,
+                amount: amount,
+                date: dt.dateStr,
+                isoDate: dt.isoDate,
+                day: dt.dayStr,
+                time: dt.timeStr,
+                timestamp: dt.timestamp
+            };
+
+            appState.balance -= amount;
+            appState.transactions.unshift(newTx);
+            persistState();
+
+            document.getElementById('form-expense').reset();
+            showToast('تم حفظ العملية بنجاح', 'success');
+            switchView('view-home');
+        }
+
+        /* Reports Rendering & Filtering */
+        function renderReportsTable() {
+            const tbody = document.getElementById('reports-table-body');
+            tbody.innerHTML = '';
+
+            let totalExpenses = 0;
+
+            if (appState.filteredTransactions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">لا توجد عمليات مسجلة</td></tr>`;
+            } else {
+                appState.filteredTransactions.forEach((tx, index) => {
+                    if (tx.type === 'expense') {
+                        totalExpenses += tx.amount;
+                    }
+
+                    const tr = document.createElement('tr');
+                    if (appState.selectedTxId === tx.id) {
+                        tr.classList.add('selected-row');
+                    }
+
+                    tr.onclick = () => selectRow(tx.id);
+
+                    const isDeposit = tx.type === 'deposit';
+                    const amountDisplay = isDeposit 
+                        ? `<span style="color:#2e7d32; font-weight:bold;">+${tx.amount.toFixed(2)}</span>` 
+                        : `<span style="color:var(--accent-red); font-weight:bold;">-${tx.amount.toFixed(2)}</span>`;
+
+                    tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(tx.entity)}</td>
+                        <td>${escapeHtml(tx.statement)}</td>
+                        <td>${amountDisplay}</td>
+                        <td class="no-print" style="font-size:0.85rem; color:#555;">${tx.date} (${tx.time})</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('total-expenses-sum').textContent = totalExpenses.toFixed(2);
+        }
+
+        function selectRow(txId) {
+            if (appState.selectedTxId === txId) {
+                appState.selectedTxId = null;
+            } else {
+                appState.selectedTxId = txId;
+            }
+            renderReportsTable();
+        }
+
+        function filterReports() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            if (!query) {
+                appState.filteredTransactions = [...appState.transactions];
+            } else {
+                appState.filteredTransactions = appState.transactions.filter(tx => 
+                    tx.entity.toLowerCase().includes(query) ||
+                    tx.statement.toLowerCase().includes(query) ||
+                    tx.date.includes(query)
+                );
+            }
+            renderReportsTable();
+        }
+
+        function filterToday() {
+            const todayIso = new Date().toISOString().split('T')[0];
+            appState.filteredTransactions = appState.transactions.filter(tx => tx.isoDate === todayIso);
+            renderReportsTable();
+            showToast('تم عرض عمليات اليوم', 'success');
+        }
+
+        function filterByCustomDate() {
+            const dateVal = document.getElementById('date-picker-filter').value;
+            if (dateVal) {
+                appState.filteredTransactions = appState.transactions.filter(tx => tx.isoDate === dateVal);
+                renderReportsTable();
+            }
+        }
+
+        function resetReportFilter() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('date-picker-filter').value = '';
+            appState.filteredTransactions = [...appState.transactions];
+            appState.selectedTxId = null;
+            renderReportsTable();
+            showToast('تم تحديث البيانات', 'success');
+        }
+
+        /* Edit / Delete / Clear Logic */
+        function openEditModal() {
+            if (!appState.selectedTxId) {
+                showToast('يرجى تحديد عملية من الجدول أولاً', 'error');
+                return;
+            }
+            const tx = appState.transactions.find(t => t.id === appState.selectedTxId);
+            if (!tx) return;
+
+            document.getElementById('edit-tx-id').value = tx.id;
+            document.getElementById('edit-entity').value = tx.entity;
+            document.getElementById('edit-statement').value = tx.statement;
+            document.getElementById('edit-amount').value = tx.amount;
+
+            document.getElementById('modal-edit').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function saveTransactionEdit() {
+            const id = parseInt(document.getElementById('edit-tx-id').value);
+            const entity = document.getElementById('edit-entity').value.trim();
+            const statement = document.getElementById('edit-statement').value.trim();
+            const newAmount = parseFloat(document.getElementById('edit-amount').value);
+
+            if (!entity || !statement || isNaN(newAmount) || newAmount <= 0) {
+                showToast('بيانات التعديل غير صحيحة', 'error');
+                return;
+            }
+
+            const txIndex = appState.transactions.findIndex(t => t.id === id);
+            if (txIndex === -1) return;
+
+            const oldTx = appState.transactions[txIndex];
+
+            // Balance Adjustment Calculation
+            if (oldTx.type === 'expense') {
+                const diff = newAmount - oldTx.amount; // positive means spending more
+                if (diff > appState.balance) {
+                    showToast('المبلغ الجديد يسبب عجزا بالخزنة!', 'error');
+                    return;
+                }
+                appState.balance -= diff;
+            } else if (oldTx.type === 'deposit') {
+                const diff = newAmount - oldTx.amount;
+                if (appState.balance + diff < 0) {
+                    showToast('لا يمكن تخفيض الإيداع لأن الرصيد غير كافٍ', 'error');
+                    return;
+                }
+                appState.balance += diff;
+            }
+
+            appState.transactions[txIndex].entity = entity;
+            appState.transactions[txIndex].statement = statement;
+            appState.transactions[txIndex].amount = newAmount;
+
+            closeModal('modal-edit');
+            persistState();
+            showToast('تم تعديل العملية بنجاح', 'success');
+        }
+
+        function deleteSelectedTransaction() {
+            if (!appState.selectedTxId) {
+                showToast('يرجى تحديد عملية للحذف', 'error');
+                return;
+            }
+
+            if (!confirm('هل أنت تأكد من حذف العملية المحددة؟')) return;
+
+            const tx = appState.transactions.find(t => t.id === appState.selectedTxId);
+            if (!tx) return;
+
+            // Revert balance automatically
+            if (tx.type === 'expense') {
+                appState.balance += tx.amount; // Refund expense
+            } else if (tx.type === 'deposit') {
+                if (appState.balance < tx.amount) {
+                    showToast('لا يمكن حذف الإيداع لأن الرصيد الحالي أقل من المبلغ!', 'error');
+                    return;
+                }
+                appState.balance -= tx.amount;
+            }
+
+            appState.transactions = appState.transactions.filter(t => t.id !== appState.selectedTxId);
+            appState.selectedTxId = null;
+            appState.filteredTransactions = [...appState.transactions];
+
+            persistState();
+            showToast('تم حذف العملية بنجاح', 'success');
+        }
+
+        function confirmClearReports() {
+            if (confirm('هل أنت متأكد من تفريغ كافة التقارير؟ (لن يتم مسح رصيد الخزنة)')) {
+                appState.transactions = [];
+                appState.filteredTransactions = [];
+                appState.selectedTxId = null;
+                persistState();
+                showToast('تم تفريغ التقارير', 'success');
+            }
+        }
+
+        /* Settings Logic */
+        function saveSettings() {
+            const name = document.getElementById('setting-store-name').value.trim();
+            const initBal = parseFloat(document.getElementById('setting-initial-balance').value);
+            const color = document.getElementById('setting-theme-color').value;
+
+            if (name) appState.settings.storeName = name;
+            if (!isNaN(initBal) && initBal >= 0) appState.balance = initBal;
+            if (color) appState.settings.themeColor = color;
+
+            persistState();
+            showToast('تم حفظ الإعدادات بنجاح', 'success');
+        }
+
+        function applyFontSize(size) {
+            appState.settings.fontSize = size;
+            document.documentElement.style.setProperty('--font-size-base', size);
+        }
+
+        function handleLogoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                appState.settings.logo = evt.target.result;
+                persistState();
+                showToast('تم رفع الشعار بنجاح', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function exportBackup() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `metromart_backup_${Date.now()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('تم تصدير النسخة الاحتياطية', 'success');
+        }
+
+        function importBackup(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const importedState = JSON.parse(evt.target.result);
+                    if (importedState && typeof importedState === 'object') {
+                        appState = { ...appState, ...importedState };
+                        persistState();
+                        showToast('تمت استعادة البيانات بنجاح', 'success');
+                    }
+                } catch (err) {
+                    showToast('ملف غير صالح!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmResetProgram() {
+            if (confirm('تنبيه: هل أنت متأكد من إعادة ضبط البرنامج بالكامل ومسح جميع البيانات والرصيد؟')) {
+                localStorage.clear();
+                appState = {
+                    balance: 0.00,
+                    transactions: [],
+                    settings: {
+                        storeName: 'مترو مارت صبيا',
+                        logo: '',
+                        themeColor: '#1e88e5',
+                        fontSize: '16px'
+                    },
+                    selectedTxId: null,
+                    filteredTransactions: []
+                };
+                persistState();
+                showToast('تم إعادة ضبط البرنامج بالكامل', 'success');
+                switchView('view-home');
+            }
+        }
+
+        /* Utility Helpers */
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>
